@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PII Sentinel — Automated PII Detection, True-Burn Redaction & Safe-AI System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              500: '#22C55E',
+              600: '#16A34A',
+              700: '#15803D',
+              900: '#14532D',
+            },
+            cyber: {
+              dark: '#0B0F19',
+              card: '#111827',
+              border: '#1F2937',
+              accent: '#3B82F6',
+              glow: '#10B981',
+              danger: '#EF4444',
+              warning: '#F59E0B'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-[#0B0F19] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- Top Announcement / Security Strip -->
+  <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border-b border-emerald-900/40 text-xs py-1.5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2 text-emerald-400 font-medium">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span>TRUE-BURN CORE ACTIVE: Zero Text-Layer Leakage Guarantee</span>
+      </div>
+      <div class="flex items-center space-x-4 text-slate-400">
+        <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> DPDP Act 2023 & GDPR Art. 9</span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:flex items-center gap-1"><i data-lucide="file-code" class="w-3.5 h-3.5 text-cyan-400"></i> Accepts ANY File & Dotfile (.env, .py, .pdf, .docx, etc.)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Header -->
+  <header class="sticky top-0 z-40 bg-[#0B0F19]/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-1 ring-white/20">
+          <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-emerald-400 bg-clip-text text-transparent">PII SENTINEL</span>
+            <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">v2.1 Enterprise</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Automated PII Detection, True-Burn Redaction & Safe-AI Engine</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center space-x-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button id="tab-btn-studio" onclick="switchMainTab('studio')" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-emerald-400 bg-slate-800 shadow-sm">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Redactor Studio
+        </button>
+        <button id="tab-btn-safeai" onclick="switchMainTab('safeai')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-400 hover:text-slate-200">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i> Safe-AI RAG
+        </button>
+        <button id="tab-btn-vault" onclick="switchMainTab('vault')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-400 hover:text-slate-200">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400"></i> Reveal Vault
+        </button>
+      </nav>
+
+      <!-- Action Presets & Info -->
+      <div class="flex items-center space-x-3">
+        <button onclick="openHowItWorksModal()" class="text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1 py-1.5 px-2.5 rounded-lg bg-slate-900 border border-slate-800 transition">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i> <span class="hidden sm:inline">How True-Burn Works</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Quick Demo Samples Bar -->
+  <div class="bg-slate-900/50 border-b border-slate-800/80 py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 text-slate-400 font-semibold">
+        <i data-lucide="play-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>1-Click Test Presets:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="sample-buttons-container">
+        <!-- Injected via JS -->
+        <button onclick="loadSample('aadhaar_kyc')" class="sample-chip">🪪 Aadhaar & KYC</button>
+        <button onclick="loadSample('resume_cv')" class="sample-chip">📑 Resume / CV</button>
+        <button onclick="loadSample('bank_invoice')" class="sample-chip">💳 Bank Statement</button>
+        <button onclick="loadSample('medical_record')" class="sample-chip">🏥 Medical PHI</button>
+        <button onclick="loadSample('server_log')" class="sample-chip">🖥️ Server Log</button>
+        <button onclick="loadSample('indirect_pii')" class="sample-chip">🕵️ Indirect PII</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: MAIN REDACTOR STUDIO -->
+    <!-- ================================================================= -->
+    <div id="view-studio" class="space-y-6">
+
+      <!-- Top Dashboard: Risk Gauge & Overview -->
+      <div id="risk-dashboard-card" class="grid grid-cols-1 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Metric 1: Privacy Risk Score Gauge -->
+        <div class="md:col-span-1 flex flex-col justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
+            <span>PRIVACY RISK SCORE</span>
+            <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="flex items-center space-x-4 my-2">
+            <div class="relative flex items-center justify-center">
+              <svg class="w-20 h-20 transform -rotate-90">
+                <circle cx="40" cy="40" r="32" stroke="#1F2937" stroke-width="6" fill="transparent" />
+                <circle id="risk-score-circle" cx="40" cy="40" r="32" stroke="#10B981" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round" fill="transparent" class="transition-all duration-1000" />
+              </svg>
+              <span id="risk-score-val" class="absolute font-mono font-extrabold text-2xl text-white">0</span>
+            </div>
+            <div>
+              <span id="risk-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">SAFE / 0</span>
+              <p id="risk-score-hint" class="text-[11px] text-slate-400 mt-1">Scan a file to evaluate leakage risk</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 2: PII Count & Severity Breakdown -->
+        <div class="md:col-span-1 flex flex-col justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
+            <span>DETECTED PII INSTANCES</span>
+            <i data-lucide="fingerprint" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div class="my-1">
+            <div class="flex items-baseline space-x-2">
+              <span id="pii-total-count" class="font-mono text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs text-slate-400">Items Identified</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 mt-2 text-[10px] font-mono">
+              <div class="bg-red-500/10 border border-red-500/20 text-red-400 p-1 rounded text-center">
+                <div id="count-critical">0</div> Critical
+              </div>
+              <div class="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-1 rounded text-center">
+                <div id="count-high">0</div> High
+              </div>
+              <div class="bg-blue-500/10 border border-blue-500/20 text-blue-400 p-1 rounded text-center">
+                <div id="count-medium">0</div> Med
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 3: Regulatory Compliance Status -->
+        <div class="md:col-span-2 flex flex-col justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400 font-medium mb-1.5">
+            <span>DATA REGULATION COMPLIANCE MATRIX</span>
+            <i data-lucide="award" class="w-4 h-4 text-purple-400"></i>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[10px] text-slate-400">DPDP Act 2023</span>
+              <span id="badge-dpdp" class="mt-1 text-[11px] font-bold text-emerald-400">COMPLIANT</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[10px] text-slate-400">EU GDPR Art. 9</span>
+              <span id="badge-gdpr" class="mt-1 text-[11px] font-bold text-emerald-400">COMPLIANT</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[10px] text-slate-400">US HIPAA (PHI)</span>
+              <span id="badge-hipaa" class="mt-1 text-[11px] font-bold text-emerald-400">COMPLIANT</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[10px] text-slate-400">PCI-DSS v4.0</span>
+              <span id="badge-pci" class="mt-1 text-[11px] font-bold text-emerald-400">COMPLIANT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Workspace: 2-Column Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT COLUMN: Input & Detection Matrix (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Upload & Input Box -->
+          <div class="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold flex items-center gap-2 text-white">
+                <i data-lucide="file-up" class="w-4 h-4 text-emerald-400"></i>
+                <span>Document & Dotfile Ingestion</span>
+              </h2>
+              <span class="text-[11px] text-emerald-400 font-mono font-semibold">Accepts ANY .ext & dotfile</span>
+            </div>
+
+            <!-- Drag & Drop Zone (Accepts ANY file & dotfile) -->
+            <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl p-6 text-center cursor-pointer transition-all bg-slate-950/40 hover:bg-emerald-950/10 group">
+              <input type="file" id="file-input" class="hidden" accept="*/*">
+              <div class="flex flex-col items-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-slate-800 group-hover:bg-emerald-500/20 group-hover:text-emerald-400 flex items-center justify-center transition text-slate-400">
+                  <i data-lucide="cloud-upload" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-200">Click or drag & drop ANY file here</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Supports PDF, Images, DOCX, Code (.py, .js), Configs (.env, .json), Logs & Dotfiles</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Or Direct Text Input Box -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Or paste raw document text / dotfile contents:</span>
+                <button onclick="clearInputText()" class="hover:text-slate-200 text-[11px]">Clear</button>
+              </div>
+              <textarea id="raw-text-input" rows="5" placeholder="Paste passport records, KYC details, bank invoices, resumes, .env configs, or server logs..." class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 outline-none resize-y transition"></textarea>
+            </div>
+
+            <!-- Scan Button -->
+            <button id="btn-scan" onclick="triggerScan()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+              <i data-lucide="scan" class="w-4 h-4"></i>
+              <span>SCAN FOR PII (HYBRID AI + REGEX)</span>
+            </button>
+          </div>
+
+          <!-- Detection Entities Matrix & Checkboxes -->
+          <div class="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-cyan-400"></i>
+                  <span>PII Findings & Masking Selector</span>
+                </h3>
+                <p class="text-[11px] text-slate-400">Choose which items to include in True-Burn redaction</p>
+              </div>
+              <div class="flex items-center space-x-2 text-[11px]">
+                <button onclick="toggleAllFindings(true)" class="text-emerald-400 hover:underline">Select All</button>
+                <span class="text-slate-600">|</span>
+                <button onclick="toggleAllFindings(false)" class="text-slate-400 hover:underline">Clear</button>
+              </div>
+            </div>
+
+            <!-- Redaction Style Selector -->
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+              <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="paint-bucket" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Redaction Masking Style:</span>
+              </label>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="BLACKOUT" checked onchange="onStyleChange()">
+                  <span>⬛ True Blackout (███)</span>
+                </label>
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="REDACTED_LABEL" onchange="onStyleChange()">
+                  <span>🏷️ [REDACTED]</span>
+                </label>
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="CATEGORY_LABEL" onchange="onStyleChange()">
+                  <span>🗂️ [CATEGORY_NAME]</span>
+                </label>
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="TOKENIZED" onchange="onStyleChange()">
+                  <span>🔑 Tokenized ([USER_1])</span>
+                </label>
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="ASTERISKS" onchange="onStyleChange()">
+                  <span>⭐ Mask (********)</span>
+                </label>
+                <label class="style-radio-label">
+                  <input type="radio" name="redaction-style" value="DELETED" onchange="onStyleChange()">
+                  <span>❌ Delete Completely</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Findings List Container -->
+            <div id="findings-list" class="max-h-[320px] overflow-y-auto space-y-2 pr-1 custom-scroll">
+              <div class="text-center py-8 text-slate-500 text-xs">
+                <i data-lucide="search-slash" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                No document scanned yet. Select a sample or upload a file.
+              </div>
+            </div>
+
+            <!-- Execute Redaction Button -->
+            <button id="btn-redact" onclick="triggerRedaction()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-red-600/20 transition active:scale-[0.99]">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+              <span>EXECUTE TRUE-BURN REDACTION</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Interactive Visual & Text Studio (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- View Controls Header -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 shadow-lg space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <!-- View Switcher -->
+              <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+                <button id="view-mode-highlight" onclick="setViewMode('highlight')" class="view-tab-btn active px-3 py-1.5 rounded-lg text-emerald-400 bg-slate-800">
+                  <i data-lucide="highlighter" class="w-3.5 h-3.5 inline mr-1"></i> Interactive Highlights
+                </button>
+                <button id="view-mode-split" onclick="setViewMode('split')" class="view-tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">
+                  <i data-lucide="columns" class="w-3.5 h-3.5 inline mr-1"></i> Side-by-Side
+                </button>
+                <button id="view-mode-slider" onclick="setViewMode('slider')" class="view-tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">
+                  <i data-lucide="split" class="w-3.5 h-3.5 inline mr-1"></i> Comparison Slider
+                </button>
+                <button id="view-mode-doc" onclick="setViewMode('doc')" class="view-tab-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">
+                  <i data-lucide="file-image" class="w-3.5 h-3.5 inline mr-1"></i> Document Canvas
+                </button>
+              </div>
+
+              <!-- Active File Name Badge -->
+              <div id="active-filename-badge" class="text-xs font-mono text-slate-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 flex items-center gap-1.5">
+                <i data-lucide="file-code" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span id="active-filename-text">sample_aadhaar_kyc.txt</span>
+              </div>
+            </div>
+
+            <!-- VIEW 1: Interactive Highlight Box -->
+            <div id="container-highlight" class="studio-view-pane space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Color-coded PII instances detected in real-time:</span>
+                <span id="highlight-status-text" class="text-emerald-400 font-mono">0 instances highlighted</span>
+              </div>
+              <div id="highlight-text-box" class="w-full h-[400px] overflow-y-auto bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono leading-relaxed text-slate-300 custom-scroll whitespace-pre-wrap">
+                <span class="text-slate-600 italic">Document text with interactive PII tags will render here after scanning...</span>
+              </div>
+            </div>
+
+            <!-- VIEW 2: Side-by-Side Split Screen -->
+            <div id="container-split" class="studio-view-pane hidden space-y-2">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="text-xs font-bold text-slate-400 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-red-400"></span> BEFORE (Original Document)
+                  </div>
+                  <div id="split-before-box" class="w-full h-[380px] overflow-y-auto bg-slate-950 border border-red-900/30 rounded-xl p-3 text-xs font-mono text-slate-300 custom-scroll whitespace-pre-wrap"></div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-xs font-bold text-slate-400 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> AFTER (True-Burn Redacted)
+                  </div>
+                  <div id="split-after-box" class="w-full h-[380px] overflow-y-auto bg-slate-950 border border-emerald-900/30 rounded-xl p-3 text-xs font-mono text-emerald-300 custom-scroll whitespace-pre-wrap"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 3: Comparison Slider Curtain -->
+            <div id="container-slider" class="studio-view-pane hidden space-y-2">
+              <div class="text-xs text-slate-400 flex items-center justify-between">
+                <span>Drag the vertical slider to reveal True-Burn transformation:</span>
+                <span class="font-mono text-emerald-400">ORIGINAL ⟵ ⟶ REDACTED</span>
+              </div>
+              <div class="relative w-full h-[380px] rounded-xl overflow-hidden border border-slate-800 bg-slate-950 select-none" id="curtain-slider-container">
+                <!-- Redacted Layer (Bottom) -->
+                <div id="curtain-after-text" class="absolute inset-0 p-4 font-mono text-xs text-emerald-300 whitespace-pre-wrap overflow-y-auto custom-scroll bg-slate-950"></div>
+                <!-- Original Layer (Top Clipped) -->
+                <div id="curtain-before-wrapper" class="absolute inset-0 border-r-2 border-emerald-400 overflow-hidden bg-[#0F172A]" style="width: 50%;">
+                  <div id="curtain-before-text" class="p-4 font-mono text-xs text-slate-200 whitespace-pre-wrap overflow-y-auto custom-scroll h-full w-[800px]"></div>
+                </div>
+                <!-- Interactive Draggable Handle -->
+                <input type="range" min="0" max="100" value="50" id="curtain-range-slider" oninput="updateCurtain(this.value)" class="curtain-input-slider">
+              </div>
+            </div>
+
+            <!-- VIEW 4: Document / Canvas Preview -->
+            <div id="container-doc" class="studio-view-pane hidden space-y-2">
+              <div class="text-xs text-slate-400 flex items-center justify-between">
+                <span>Visual Canvas & Page Preview:</span>
+                <span id="canvas-status-badge" class="text-xs font-mono text-cyan-400">Pixel-Level True Burn</span>
+              </div>
+              <div class="w-full h-[380px] bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-center overflow-auto p-2">
+                <img id="doc-canvas-image" class="max-h-full max-w-full object-contain rounded border border-slate-800 hidden" alt="Document Canvas Preview">
+                <div id="doc-canvas-placeholder" class="text-center text-slate-600 text-xs">
+                  <i data-lucide="file-search" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
+                  Upload a PDF or Image to preview visual pixel masking.
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Action & Multi-Format Export Bar -->
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400 font-semibold mb-1">
+                <span class="flex items-center gap-1"><i data-lucide="download-cloud" class="w-4 h-4 text-emerald-400"></i> Export Sanitized Document:</span>
+                <span id="export-format-hint" class="text-[11px] font-mono text-cyan-400">Output matches input format</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <!-- 1. Download in EXACT Original Format (dotfile, .py, .pdf, .docx, .env, etc.) -->
+                <button id="btn-download-orig" onclick="downloadRedactedFile('original')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span id="download-orig-label">Download Redacted (Original)</span>
+                </button>
+
+                <!-- 2. Download as PDF (Always available for any input!) -->
+                <button id="btn-download-pdf" onclick="downloadRedactedFile('pdf')" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                  <span>Download as PDF (.pdf)</span>
+                </button>
+
+                <!-- 3. Security Audit Certificate PDF -->
+                <button id="btn-download-cert" onclick="downloadAuditCertificate()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="file-check" class="w-4 h-4"></i>
+                  <span>Audit Certificate (PDF)</span>
+                </button>
+
+                <!-- 4. Download Vault Key -->
+                <button id="btn-download-vault" onclick="downloadVaultKey()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="key" class="w-4 h-4"></i>
+                  <span>Vault Key (.json)</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: SAFE-AI RAG STUDIO -->
+    <!-- ================================================================= -->
+    <div id="view-safeai" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-cyan-950/50 via-slate-900 to-indigo-950/50 rounded-2xl p-6 border border-cyan-900/40 shadow-xl space-y-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center border border-cyan-500/30">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Safe-AI Sanitization & RAG Pipeline</h2>
+            <p class="text-xs text-slate-400">Unlock ChatGPT / Gemini for sensitive enterprise documents with 100% Zero-Leakage Guarantee.</p>
+          </div>
+        </div>
+
+        <!-- Safe AI Comparison Matrix -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <!-- Unsafe Path -->
+          <div class="p-4 rounded-xl bg-red-950/30 border border-red-900/50 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-red-400">
+              <span class="flex items-center gap-1.5"><i data-lucide="x-circle" class="w-4 h-4"></i> Standard Unsafe AI Usage</span>
+              <span class="bg-red-500/20 px-2 py-0.5 rounded text-[10px]">LEAKAGE RISK</span>
+            </div>
+            <p class="text-xs text-slate-300">Employees copy-paste internal invoices, employee names, and Aadhaar numbers into public LLMs. Data leaks into public training weights.</p>
+            <div id="unsafe-ai-preview" class="bg-slate-950 p-2.5 rounded-lg text-[11px] font-mono text-red-300 border border-red-900/30 max-h-24 overflow-y-auto">
+              Raw PII exposed to external API: Names, Bank Accounts, Phone Numbers...
+            </div>
+          </div>
+
+          <!-- Safe-AI Path -->
+          <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-900/50 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-400">
+              <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4"></i> PII Sentinel Safe-AI Pipeline</span>
+              <span class="bg-emerald-500/20 px-2 py-0.5 rounded text-[10px]">ZERO EXPOSURE</span>
+            </div>
+            <p class="text-xs text-slate-300">PII Sentinel automatically sanitizes sensitive entities before sending clean embeddings to AI. Summary is generated safely.</p>
+            <div id="safe-ai-prompt-preview" class="bg-slate-950 p-2.5 rounded-lg text-[11px] font-mono text-emerald-300 border border-emerald-900/30 max-h-24 overflow-y-auto">
+              Sanitized Prompt: [PERSON_1] authorized account [BANK_1] with tokenized reference...
+            </div>
+          </div>
+        </div>
+
+        <!-- Safe AI Action Box -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-white">Select AI Task:</span>
+              <select id="safe-ai-task" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 outline-none">
+                <option value="summarize">Privacy-Safe Executive Summary</option>
+                <option value="qa">Ask Question on Sanitized Record</option>
+                <option value="compliance_audit">AI Regulatory Compliance Audit</option>
+              </select>
+            </div>
+            <button onclick="executeSafeAI()" class="py-1.5 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i> Run Safe-AI Analysis
+            </button>
+          </div>
+
+          <!-- Question Input (if Q&A selected) -->
+          <input type="text" id="safe-ai-custom-prompt" placeholder="Optional: Enter specific question to ask AI about this document..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none">
+
+          <!-- AI Response Area -->
+          <div class="space-y-1">
+            <span class="text-[11px] text-slate-400 font-semibold">AI Output:</span>
+            <div id="safe-ai-output-box" class="w-full min-h-[160px] bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap leading-relaxed">
+              Click "Run Safe-AI Analysis" to generate privacy-safe intelligence without leaking sensitive PII.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: REVERSIBLE REVEAL VAULT -->
+    <!-- ================================================================= -->
+    <div id="view-vault" class="hidden space-y-6">
+      <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-5">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
+            <i data-lucide="key" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Reversible Tokenization Key Vault</h2>
+            <p class="text-xs text-slate-400">Authorized compliance managers can upload a tokenized file and matching <code class="text-amber-400">.vault.json</code> key to safely reconstruct original data.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Left: Tokenized Text & Vault Upload -->
+          <div class="space-y-3">
+            <label class="text-xs font-semibold text-slate-300">1. Paste Tokenized Document:</label>
+            <textarea id="vault-tokenized-input" rows="8" placeholder="Paste document containing tokens like [PERSON_1], [AADHAAR_1]..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 outline-none"></textarea>
+
+            <label class="text-xs font-semibold text-slate-300">2. Paste or Upload .vault.json Key:</label>
+            <textarea id="vault-key-input" rows="5" placeholder='{"tokens": {"[PERSON_1]": {"original_value": "Rahul Sharma"}}}' class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-amber-300 outline-none"></textarea>
+
+            <button onclick="executeDetokenization()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <i data-lucide="unlock" class="w-4 h-4"></i>
+              <span>DE-TOKENIZE & RESTORE ORIGINAL DOCUMENT</span>
+            </button>
+          </div>
+
+          <!-- Right: Restored Output -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-300">
+              <span>Restored Original Content:</span>
+              <span id="vault-status-badge" class="text-emerald-400 font-mono text-[11px]">Ready</span>
+            </div>
+            <div id="vault-restored-output" class="w-full h-[380px] bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 overflow-y-auto custom-scroll whitespace-pre-wrap">
+              Restored document with decrypted original values will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal: How True-Burn Works -->
+  <div id="modal-how-it-works" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+          <span>The "Fake Redaction" Loophole & True-Burn Defense</span>
+        </h3>
+        <button onclick="closeHowItWorksModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-red-300">
+          <p class="font-bold mb-1">⚠️ The Fake Redaction Loophole (46% of enterprise breaches):</p>
+          <p>Standard PDF editors merely overlay a black graphical box on top of the text. The underlying character glyphs and metadata remain in the PDF stream. Anyone can select-all and copy-paste the hidden confidential data.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-900/40 text-emerald-300">
+          <p class="font-bold mb-1">🔥 The PII Sentinel True-Burn Solution:</p>
+          <p>PII Sentinel invokes deep content stream sanitization (`page.apply_redactions()`) which physically destroys font glyphs and character coordinates from the file binary, overwrites image pixels with solid black, and scrubs all document metadata.</p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="closeHowItWorksModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-800/80 py-4 bg-slate-950 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="shield" class="w-4 h-4 text-emerald-500"></i>
+        <span class="text-slate-400">PII Sentinel — Privacy Engineering for Enterprise & AI</span>
+      </div>
+      <div>Accepts ANY Dotfile & Format with True-Burn Deep Content Stream Destruction</div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
